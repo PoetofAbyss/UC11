@@ -21,36 +21,38 @@ public class ProdutosDAO {
     ResultSet resultset;
     ArrayList<ProdutosDTO> listagem = new ArrayList<>();
 
-    public void cadastrarProduto(ProdutosDTO produto) {
-        String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
+    public boolean cadastrarProduto(ProdutosDTO produto) {
+    String sql = "INSERT INTO produtos (nome, valor, status) VALUES (?, ?, ?)";
 
-        conn = new conectaDAO().connectDB();
-        if (conn == null) {
-            return;
-        }
-        try {
-            prep = conn.prepareStatement(sql);
-            prep.setString(1, produto.getNome());
-            prep.setInt(2, produto.getValor());
-            prep.setString(3, produto.getStatus());
-
-            prep.executeUpdate();
-        } catch (SQLException erro) {
-            System.out.println("Erro ao cadastrar produto: " + erro.getMessage());
-        } finally {
-            try {
-                if (prep != null) {
-                    prep.close();
-                }
-                if (conn != null) {
-                    conn.close();
-                }
-            } catch (SQLException e) {
-                System.out.println("Erro ao fechar conexão: " + e.getMessage());
-            }
-        }
-
+    conn = new conectaDAO().connectDB();
+    if (conn == null) {
+        return false;
     }
+
+    try {
+        prep = conn.prepareStatement(sql);
+        prep.setString(1, produto.getNome());
+        prep.setInt(2, produto.getValor());
+        prep.setString(3, produto.getStatus());
+
+        int linhasAfetadas = prep.executeUpdate();
+        return linhasAfetadas > 0;
+    } catch (SQLException erro) {
+        System.out.println("Erro ao cadastrar produto: " + erro.getMessage());
+        return false;
+    } finally {
+        try {
+            if (prep != null) {
+                prep.close();
+            }
+            if (conn != null) {
+                conn.close();
+            }
+        } catch (SQLException e) {
+            System.out.println("Erro ao fechar conexão: " + e.getMessage());
+        }
+    }
+}
 
     public ArrayList<ProdutosDTO> listarProdutos() {
 
